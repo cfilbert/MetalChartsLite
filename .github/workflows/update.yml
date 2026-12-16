@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
       - name: Ambil harga
         env:
-          METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
+          METALCHARTS_KEY: ${{ secrets.SSSTT }}
         run: python scripts/fetch_prices.py
       - name: Simpan ke repo
         run: |
