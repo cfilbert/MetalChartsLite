@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detail harga logam</title>
+<style>
+  :root{
+    --bg:#f4f5f2; --card:#fff; --ink:#1c1f1a; --muted:#6b7066; --line:#e3e5df;
+    --up:#14804a; --up-bg:#e3f4ea; --down:#c0352b; --down-bg:#fbe7e5; --flat:#6b7066; --flat-bg:#eef0ec;
+    --accent:#b5651d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 16px 8px;max-width:980px;margin:auto}
+  h1{font-size:20px;margin:0 0 2px}
+  .sub{color:var(--muted);font-size:13px}
+  main{max-width:980px;margin:auto;padding:8px 12px 40px}
+  .kurs{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0 14px}
+  .kurs b{font-size:17px}
+  .grid{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:640px}
+  .card{padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+  .card:last-child{border-bottom:0}
+  .card.open{background:#fbfbf9;cursor:default}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;align-items:center;gap:10px}
+  .top .harga{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .top .badge{justify-content:center}
+  .nama{font-weight:650;font-size:16px}
+  .nama small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+  .kurs-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 12px;max-width:640px}
+  .kurs-line .lbl{font-weight:650;font-size:16px;flex:1}
+  .kurs-line .harga{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  details.note summary{cursor:pointer}
+  .src{color:var(--muted);font-size:12px}
+  .price{font-size:26px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .price small{font-size:14px;color:var(--muted);font-weight:500}
+  .badge{display:inline-flex;gap:6px;align-items:center;padding:4px 9px;border-radius:999px;font-weight:650;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .up{color:var(--up);background:var(--up-bg)} .down{color:var(--down);background:var(--down-bg)} .flat{color:var(--flat);background:var(--flat-bg)}
+  .t-up{color:var(--up)} .t-down{color:var(--down)} .t-flat{color:var(--flat)}
+  .detail{font-size:13px;color:var(--muted);margin-top:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+  .more{display:none;margin-top:12px}
+  .card.open .more{display:block}
+  .ranges{display:flex;gap:6px;margin-bottom:6px}
+  .ranges button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+  .ranges button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  svg{width:100%;height:200px;display:block;touch-action:pan-y}
+  .tip{font-size:13px;min-height:19px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+  @media (max-width:640px){.cols{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  .beli{background:#faf6ef;border:1px solid #eedfc8;border-radius:10px;padding:10px 12px}
+  .beli h3{margin:0 0 6px;font-size:14px}
+  .beli input{width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid #d9c6a6;border-radius:8px;margin:4px 0 8px}
+  .beli .res{font-size:14px}
+  .close{border:none;background:none;font-size:13px;color:var(--muted);cursor:pointer;padding:2px 0}
+  .note{color:var(--muted);font-size:12.5px;margin-top:18px}
+  .empty{background:var(--card);border:1px dashed #c9ccc4;border-radius:12px;padding:20px;text-align:center;color:var(--muted)}
+  .kuota{font-size:13px;color:var(--muted);margin:12px 0 0;max-width:640px}
+  .kuota.bahaya{background:var(--down-bg);color:var(--down);border-radius:10px;padding:8px 12px}
+  .kuota .bar{height:8px;background:var(--flat-bg);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .kuota .bar i{display:block;height:100%;border-radius:99px}
+  .warn{background:#fff6e0;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Detail harga logam</h1><div class="sub"><a href="index.html">← kembali ke tampilan simpel</a></div>
+  <div class="sub" id="updated">Memuat data…</div>
+</header>
+<main>
+  <div id="warn"></div>
+  <div class="kurs-line" id="kurs"></div>
+  <div class="grid" id="grid"></div>
+  <div id="kuota"></div>
+  <details class="note"><summary>Sumber &amp; catatan</summary><p>
+    Sumber: tembaga, besi, emas, perak, kurs = COMEX via Yahoo Finance (update tiap jam);
+    aluminium, timbal, seng, nikel = harga live, diambil Senin–Jumat jam 08, 12, 16 WIB
+    (<a href="https://metalcharts.org" target="_blank" rel="noopener">Metal prices by MetalCharts</a>);
+    timah = harga resmi LME Cash Settlement via
+    <a href="https://www.westmetall.com/en/markdaten.php" target="_blank" rel="noopener">Westmetall</a> (update harian).
+    Harga = harga bursa × kurs USD/IDR, belum termasuk ongkos, pajak, atau selisih kadar.
+    Harga rongsok lokal biasanya jauh di bawah ini, jadi pakai terutama untuk melihat <b>arah dan besar perubahannya</b>.
+    "Kemarin" = hari bursa sebelumnya (Sabtu–Minggu bursa tutup). Tap nama logam untuk grafik, riwayat, dan kalkulator harga beli.
+  </p></details>
+</main>
+
+<script>
+const fmtRp = (v, dec) => "Rp " + v.toLocaleString("id-ID", {maximumFractionDigits: dec ?? (v < 1000 ? 2 : 0), minimumFractionDigits: dec ?? 0});
+const fmtPct = v => (v > 0 ? "+" : "") + v.toLocaleString("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + "%";
+const fmtPct1 = v => (v > 0 ? "+" : "") + v.toLocaleString("id-ID", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%";
+// ubah harga bursa (USD per satuan bursa) ke USD per kg / per gram
+const PER_SATUAN = {"USD/lb": 2.2046226218, "USD/ton": 1 / 1000, "USD/short ton": 1 / 907.18474, "USD/oz": 1 / 31.1034768};
+const fmtUsd = v => "$" + v.toLocaleString("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmtNum = (v, d=2) => v.toLocaleString("id-ID", {maximumFractionDigits: d});
+const cls = v => Math.abs(v) < 0.005 ? "flat" : v > 0 ? "up" : "down";
+const arrow = v => Math.abs(v) < 0.005 ? "■" : v > 0 ? "▲" : "▼";
+const tgl = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", {weekday: "short", day: "numeric", month: "short"});
+const tglPanjang = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", {day: "numeric", month: "short", year: "numeric"});
+
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+function changeSince(series, days, idx = 2){
+  // series: [[date, usd, idr]] ; bandingkan nilai terakhir dg nilai pada/ sebelum (tgl terakhir - days)
+  const last = series[series.length - 1];
+  const target = new Date(last[0] + "T00:00:00"); target.setDate(target.getDate() - days);
+  const t = target.toISOString().slice(0, 10);
+  let base = null;
+  for (const r of series) { if (r[0] <= t) base = r; else break; }
+  if (!base) return null;
+  return {pct: (last[idx] / base[idx] - 1) * 100, base};
+}
+
+function drawChart(svg, tipEl, rows, satuan){
+  const W = 600, H = 200, padL = 4, padR = 4, padT = 26, padB = 26;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const vals = rows.map(r => r[2]);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = (max - min) || 1;
+  const x = i => padL + (rows.length === 1 ? 0 : i / (rows.length - 1)) * (W - padL - padR);
+  const y = v => padT + (1 - (v - min) / span) * (H - padT - padB);
+  const pts = rows.map((r, i) => `${x(i).toFixed(1)},${y(r[2]).toFixed(1)}`).join(" ");
+  const up = vals[vals.length - 1] >= vals[0];
+  const col = up ? "#14804a" : "#c0352b";
+  const iMax = vals.indexOf(max), iMin = vals.indexOf(min);
+  svg.innerHTML = `
+    <polygon points="${x(0)},${H - padB} ${pts} ${x(rows.length - 1)},${H - padB}" fill="${col}" opacity=".08"/>
+    <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <text x="${Math.min(Math.max(x(iMax), 110), W - 110)}" y="${y(max) - 4}" font-size="20" fill="#6b7066" text-anchor="middle">tertinggi ${fmtRp(max)}</text>
+    <text x="${Math.min(Math.max(x(iMin), 110), W - 110)}" y="${Math.min(y(min) + 22, H - 3)}" font-size="20" fill="#6b7066" text-anchor="middle">terendah ${fmtRp(min)}</text>
+    <line id="cur" y1="${padT}" y2="${H - padB}" stroke="#999" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle id="dot" r="4" fill="${col}" visibility="hidden"/>`;
+  const cur = svg.querySelector("#cur"), dot = svg.querySelector("#dot");
+  const first = rows[0][2];
+  const show = ev => {
+    const rect = svg.getBoundingClientRect();
+    const cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left) / rect.width * W;
+    const i = Math.max(0, Math.min(rows.length - 1, Math.round((cx - padL) / (W - padL - padR) * (rows.length - 1))));
+    const r = rows[i];
+    cur.setAttribute("x1", x(i)); cur.setAttribute("x2", x(i)); cur.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(r[2])); dot.setAttribute("visibility", "visible");
+    const p = (r[2] / first - 1) * 100;
+    tipEl.innerHTML = `${tglPanjang(r[0])}: <b>${fmtRp(r[2])}/${satuan}</b> <span class="t-${cls(p)}">${fmtPct(p)} dari awal grafik</span>`;
+  };
+  svg.onmousemove = show; svg.ontouchstart = show; svg.ontouchmove = show;
+  const total = (vals[vals.length - 1] / first - 1) * 100;
+  tipEl.innerHTML = `${tglPanjang(rows[0][0])} → ${tglPanjang(rows[rows.length - 1][0])}: <span class="t-${cls(total)}">${fmtPct(total)}</span>`;
+}
+
+function render(data){
+  const {kurs, items} = data;
+  const ks = kurs.series;
+  const kNow = ks[ks.length - 1], kPrev = ks[ks.length - 2];
+  const kPct = (kNow[1] / kPrev[1] - 1) * 100;
+  document.getElementById("updated").textContent =
+    "Harga per kg (emas & perak per gram) · naik/turun dibanding kemarin · update " + new Date(data.updated).toLocaleString("id-ID", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) + " WIB";
+  if (data.errors && data.errors.length)
+    document.getElementById("warn").innerHTML = `<div class="warn">Sebagian data gagal diambil di update terakhir, yang tampil data sebelumnya: ${data.errors.map(e => e.split(":")[0]).join(", ")}</div>`;
+  document.getElementById("kurs").innerHTML =
+    `<span class="lbl">1 Dolar AS<small class="sub" style="display:block;font-weight:400">kemarin ${fmtRp(kPrev[1], 0)}</small></span>
+     <span class="harga">${fmtRp(kNow[1], 0)}</span>
+     <span class="badge ${cls(kPct)}">${arrow(kPct)} ${fmtPct1(kPct)}</span>`;
+
+  renderKuota(data.kuota_metalcharts);
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  for (const it of items){
+    const s = it.series;
+    if (!s || !s.length) continue;
+    if (s.length < 2){
+      const only = s[0];
+      const c = document.createElement("div");
+      c.className = "card";
+      c.innerHTML = `<div class="top"><div class="nama">${it.nama}<small>persen muncul besok</small></div>
+        <div class="harga">${fmtRp(only[2])}</div><span class="badge flat">baru</span></div>`;
+      grid.appendChild(c);
+      continue;
+    }
+    const last = s[s.length - 1], prev = s[s.length - 2];
+    const pct = (last[2] / prev[2] - 1) * 100;
+    const diff = last[2] - prev[2];
+    const usdPct = (last[1] / prev[1] - 1) * 100;
+    const kursPct = ((last[2] / last[1]) / (prev[2] / prev[1]) - 1) * 100;
+    const periods = [["1 minggu", 7], ["1 bulan", 30], ["3 bulan", 91], ["1 tahun", 365]]
+      .map(([lbl, d]) => { const c = changeSince(s, d); return c ? `<span class="chip">${lbl} <b class="t-${cls(c.pct)}">${fmtPct(c.pct)}</b></span>` : ""; }).join("");
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="top">
+        <div class="nama">${it.nama}${it.satuan === "gram" ? "<small>per gram</small>" : ""}</div>
+        <div class="harga">${fmtRp(last[2])}</div>
+        <span class="badge ${cls(pct)}">${arrow(pct)} ${fmtPct1(pct)}</span>
+      </div>
+      <div class="more">
+        <div class="detail">
+          Kemarin (${tgl(prev[0])}) ${fmtRp(prev[2])} → <span class="t-${cls(diff)}">${diff >= 0 ? "naik" : "turun"} ${fmtRp(Math.abs(diff))}</span><br>
+          Harga dolar ${fmtPct(usdPct)} · efek kurs ${fmtPct(kursPct)}<br>
+          <span class="src">${it.bursa} ${it.symbol} · ${fmtNum(last[1], it.bursa === "LME" ? 2 : 4)} ${it.unit_usd}${it.jadwal ? " · " + it.jadwal : ""}${it.harian ? " · update harian" : ""}${it.last_trade && it.sumber ? " · diambil " + new Date(it.last_trade).toLocaleString("id-ID",{weekday:"short",hour:"2-digit",minute:"2-digit"}) + " WIB" : ""}</span>
+        </div>
+        <div class="chips">${periods}</div>
+        <div style="height:10px"></div>
+        <div class="ranges">${[["7H", 7], ["1B", 30], ["3B", 91], ["1T", 365]].map(([l, d], i) => `<button data-d="${d}" class="${i === 1 ? "on" : ""}">${l}</button>`).join("")}
+          <span style="flex:1"></span><button class="close">tutup ✕</button></div>
+        <svg></svg>
+        <div class="tip"></div>
+        <div class="cols">
+          <div>
+            <table><thead><tr><th>Tanggal</th><th>Harga /${it.satuan}</th><th>Harian</th></tr></thead><tbody>
+            ${s.slice(-7).map((r, i, arr) => {
+              const p0 = i === 0 ? s[s.length - 8] : arr[i - 1];
+              const p = p0 ? (r[2] / p0[2] - 1) * 100 : null;
+              return `<tr><td>${tgl(r[0])}</td><td>${fmtRp(r[2])}</td><td class="t-${p === null ? "flat" : cls(p)}">${p === null ? "–" : fmtPct(p)}</td></tr>`;
+            }).reverse().join("")}
+            </tbody></table>
+          </div>
+          <div class="beli">
+            <h3>Harga beli lu sekarang (per ${it.satuan})</h3>
+            <input inputmode="numeric" placeholder="cth: 95000" value="">
+            <div class="res"></div>
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+
+    const svg = card.querySelector("svg"), tip = card.querySelector(".tip");
+    const plot = d => { const c = changeSince(s, d); drawChart(svg, tip, c ? s.filter(r => r[0] >= c.base[0]) : s, it.satuan); };
+    card.addEventListener("click", e => {
+      if (card.classList.contains("open")) return;
+      card.classList.add("open"); plot(30);
+      card.scrollIntoView({behavior: "smooth", block: "nearest"});
+    });
+    card.querySelector(".close").addEventListener("click", e => { e.stopPropagation(); card.classList.remove("open"); });
+    card.querySelectorAll(".ranges button[data-d]").forEach(b => b.addEventListener("click", e => {
+      e.stopPropagation();
+      card.querySelectorAll(".ranges button[data-d]").forEach(x => x.classList.toggle("on", x === b));
+      plot(+b.dataset.d);
+    }));
+
+    // Kalkulator harga beli: ikut persentase perubahan global
+    const inp = card.querySelector("input"), res = card.querySelector(".res");
+    const key = "beli_" + it.id;
+    const saved = store.get(key);
+    const calc = () => {
+      const v = parseFloat(inp.value.replace(/\./g, "").replace(",", "."));
+      if (!v){ res.innerHTML = `<span class="sub">Isi harga beli lu. Nanti dihitung kalau ikut gerak harga global.</span>`; return; }
+      const sv = store.get(key) || {};
+      if (sv.harga !== v) store.set(key, {harga: v, ref: last[2], tgl: last[0]});
+      const st = store.get(key);
+      const lines = [];
+      lines.push(`Ikut perubahan hari ini (${fmtPct(pct)}): <b>${fmtRp(Math.round(v * (1 + pct / 100)))}</b>`);
+      if (st && st.tgl !== last[0]){
+        const p2 = (last[2] / st.ref - 1) * 100;
+        lines.push(`Sejak lu simpan (${tgl(st.tgl)}) global ${fmtPct(p2)} → <b>${fmtRp(Math.round(v * (1 + p2 / 100)))}</b>`);
+      }
+      lines.push(`<span class="sub">Harga lu = ${fmtNum(v / last[2] * 100, 1)}% dari harga global</span>`);
+      res.innerHTML = lines.join("<br>");
+    };
+    if (saved && saved.harga) inp.value = saved.harga.toLocaleString("id-ID");
+    inp.addEventListener("click", e => e.stopPropagation());
+    inp.addEventListener("input", calc);
+    calc();
+  }
+}
+
+function renderKuota(q){
+  const el = document.getElementById("kuota");
+  if (!q || q.sisa == null) { el.innerHTML = ""; return; }
+  const now = new Date();
+  const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)); // tgl 1, 07:00 WIB
+  const dicek = new Date(q.dicek);
+  const sudahReset = dicek.getUTCFullYear() !== now.getUTCFullYear() || dicek.getUTCMonth() !== now.getUTCMonth();
+  const sisa = sudahReset ? q.batas : q.sisa;
+  // jadwal otomatis yang masih tersisa sampai reset: Senin-Jumat jam 08, 12, 16 WIB
+  let butuh = 0;
+  for (let t = new Date(now); t < reset; t = new Date(t.getTime() + 3600e3)) {
+    const w = new Date(t.getTime() + 7 * 3600e3); // jam WIB
+    const hari = w.getUTCDay(), jam = w.getUTCHours();
+    if (hari >= 1 && hari <= 5 && [8, 12, 16].includes(jam)) butuh++;
+  }
+  const lebih = sisa - butuh;
+  const pct = Math.max(0, Math.min(100, sisa / q.batas * 100));
+  const warna = lebih < 0 ? "var(--down)" : lebih < 10 ? "#d08a00" : "var(--up)";
+  const status = lebih < 0
+    ? `<b class="t-down">Tidak cukup</b>: kurang ${-lebih} request sampai reset. Jangan Run workflow manual dulu.`
+    : `<b style="color:${warna}">${lebih < 10 ? "Mepet" : "Aman"}</b>: jadwal otomatis butuh ${butuh} lagi, sisa lebih ${lebih} (boleh dipakai buat Run workflow manual).`;
+  el.innerHTML = lebih < 0
+    ? `<div class="kuota bahaya">Kuota MetalCharts <b>sisa ${sisa}</b>, kurang ${-lebih} sampai reset ${reset.toLocaleDateString("id-ID", {day: "numeric", month: "short"})}. Jangan Run workflow manual dulu.</div>`
+    : `<div class="kuota">Kuota MetalCharts: sisa ${sisa} dari ${q.batas} · ${lebih < 10 ? "mepet" : "aman"} sampai reset ${reset.toLocaleDateString("id-ID", {day: "numeric", month: "short"})}</div>`;
+}
+
+fetch("data.json?t=" + Date.now(), {cache: "no-store"})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(render)
+  .catch(() => {
+    document.getElementById("updated").textContent = "";
+    document.getElementById("grid").innerHTML = `<div class="empty">Belum ada data.json.<br>Buka tab <b>Actions</b> di GitHub → <b>Update harga</b> → <b>Run workflow</b>, tunggu ±1 menit lalu refresh.</div>`;
+  });
+</script>
+</body>
+</html>
